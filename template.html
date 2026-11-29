@@ -67,7 +67,7 @@
 <div id="app">
   <div id="stage">
     <div id="drop">
-      <div>Drop a .3mf or .stl file here<small>or click to browse. Everything stays on your machine.</small></div>
+      <div>Drop a .3mf, .stl or .obj file here<small>or click to browse. Everything stays on your machine.</small></div>
     </div>
     <div id="labels"></div>
     <div id="hint">Left-drag orbit · Right-drag pan · Wheel zoom</div>
@@ -83,7 +83,7 @@
       <button id="btnOpen">Open file…</button>
       <button id="btnClear" class="ghost" title="Unload the model and start fresh">Clear</button>
     </div>
-    <input id="file" type="file" accept=".3mf,.stl" hidden>
+    <input id="file" type="file" accept=".3mf,.stl,.obj" hidden>
     <div id="info"><div class="row">No file loaded</div></div>
     <div>
       <h4>View</h4>
@@ -95,6 +95,7 @@
       <label><input type="checkbox" id="chkGrid" checked> Grid</label>
       <label><input type="checkbox" id="chkBox"> Bounding box</label>
       <label><input type="checkbox" id="chkLight"> Light background</label>
+      <label id="yupWrap" style="display:none" title="OBJ has no standard up axis. Most tools export Y-up; slicers use Z-up."><input type="checkbox" id="chkYup" checked> OBJ is Y-up (rotate to Z-up)</label>
     </div>
     <button class="ghost" id="btnReset">Reset view</button>
     <div id="objWrap" style="display:none"><h4>Objects</h4><ul id="objects"></ul><div class="hint2" id="objHint"></div></div>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1); // slicer-style Z-up
 
@@ -209,6 +210,7 @@ function setModel(obj, name, ext) {
   model = obj;
   fileName = name;
   fileExt = ext;
+  $('yupWrap').style.display = ext === 'obj' ? 'flex' : 'none';
 
   // Drop it onto the bed: center XY, sit on Z=0
   const b0 = new THREE.Box3().setFromObject(model);
@@ -259,6 +261,8 @@ function clearAll() {
   clearModel();
   fileName = '';
   fileExt = '';
+  lastObj = null;
+  $('yupWrap').style.display = 'none';
   if (grid) { scene.remove(grid); grid.geometry.dispose(); grid = null; }
   buildGrid(200);
   frame();
@@ -290,10 +294,28 @@ function hideBusy() { $('busy').style.display = 'none'; }
 const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 const mb = (bytes) => (bytes / 1048576).toFixed(1);
 
+// --- OBJ ---
+// OBJ has no up-axis convention (Blender & most DCC tools export Y-up; slicers expect Z-up),
+// so we keep the source text and rebuild when the "Y-up" checkbox flips.
+let lastObj = null;
+function buildObj(text, name) {
+  const obj = new OBJLoader().parse(text);
+  const meshes = [];
+  obj.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  if (!meshes.length) throw new Error('No mesh data found in this OBJ');
+  meshes.forEach((o) => {
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    o.material = defaultMat.clone(); // .mtl colors aren't loaded (yet)
+  });
+  if (meshes.length === 1 && !meshes[0].name) meshes[0].name = name.replace(/\.obj$/i, '');
+  if ($('chkYup').checked) obj.rotation.x = Math.PI / 2; // Y-up -> Z-up
+  return obj;
+}
+
 async function loadFile(file) {
   const ext = file.name.split('.').pop().toLowerCase();
-  if (ext !== 'stl' && ext !== '3mf') {
-    showError(`Unsupported file type: .${ext} (use .stl or .3mf)`);
+  if (ext !== 'stl' && ext !== '3mf' && ext !== 'obj') {
+    showError(`Unsupported file type: .${ext} (use .3mf, .stl or .obj)`);
     return;
   }
   if (loading) { showError('Still loading the previous file, one moment…'); return; }
@@ -306,6 +328,7 @@ async function loadFile(file) {
     showBusy(`Parsing ${ext.toUpperCase()}…`, big ? 'The page may stop responding for a moment. It has not crashed.' : '');
     await nextPaint();
     let obj;
+    lastObj = null;
     if (ext === 'stl') {
       const geo = new STLLoader().parse(buf);
       showBusy('Building scene…', big ? 'Computing normals and bounds' : '');
@@ -315,6 +338,12 @@ async function loadFile(file) {
       mesh.name = file.name.replace(/\.stl$/i, '');
       obj = new THREE.Group();
       obj.add(mesh);
+    } else if (ext === 'obj') {
+      const text = new TextDecoder().decode(buf);
+      obj = buildObj(text, file.name);
+      lastObj = { text };
+      showBusy('Building scene…', big ? 'Measuring objects' : '');
+      await nextPaint();
     } else {
       obj = new ThreeMFLoader().parse(buf);
       showBusy('Building scene…', big ? 'Measuring objects' : '');
@@ -350,6 +379,11 @@ $('btnReset').addEventListener('click', frame);
 $('chkWire').addEventListener('change', (e) => { wireframe = e.target.checked; applyMaterialState(); });
 $('chkGrid').addEventListener('change', (e) => { if (grid) grid.visible = e.target.checked; });
 $('chkLabels').addEventListener('change', updateLabels);
+$('chkYup').addEventListener('change', () => {
+  if (!lastObj || fileExt !== 'obj') return;
+  try { setModel(buildObj(lastObj.text, fileName), fileName, 'obj'); }
+  catch (err) { showError(`Could not rebuild OBJ: ${err.message || err}`); }
+});
 $('chkBox').addEventListener('change', (e) => { if (bboxHelper) bboxHelper.visible = e.target.checked; });
 $('chkLight').addEventListener('change', (e) => {
   scene.background = new THREE.Color(e.target.checked ? 0xe9ecf1 : 0x1b1d22);

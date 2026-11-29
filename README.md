@@ -15,7 +15,7 @@ Everything runs locally in the browser. The file is never uploaded.
 
 ## Features
 
-- **Formats:** `.stl` (binary and ASCII) and `.3mf`, picked by file extension
+- **Formats:** `.stl` , `.3mf` `.obj`, picked by file extension
 - **Navigation:** left-drag orbit, right-drag pan, wheel zoom, Reset view button
 - **Slicer-style scene:** Z-up, model centered on the bed grid and sitting on Z=0
 - **Objects:** numbered list (`#1  Name  W × D × H`) using object names from the 3MF

@@ -2,6 +2,8 @@
 
 A tiny, offline, single-file viewer for `.3mf` and `.stl` files. Open the HTML, drop a model on it, see what's inside. No slicer launch, no install, no internet, nothing uploaded anywhere.
 
+<img width="1325" height="856" alt="image" src="https://github.com/user-attachments/assets/b6fb6165-2956-4642-946e-78a131f65fae" />
+
 Built because opening Bambu Studio / OrcaSlicer just to see what's in a file is slow.
 
 ## Usage

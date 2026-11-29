@@ -1,6 +1,6 @@
 # 3D Peek
 
-A tiny, offline, single-file viewer for `.3mf` and `.stl` files. Open the HTML, drop a model on it, see what's inside. No slicer launch, no install, no internet, nothing uploaded anywhere.
+A tiny, offline, single-file viewer for `.3mf`, `obj`, or `.stl` files. Open the HTML, drop a model on it, see what's inside. No slicer launch, no install, no internet, nothing uploaded anywhere.
 
 <img width="1498" height="855" alt="image" src="https://github.com/user-attachments/assets/0c1c6cd4-17f0-42a2-b658-851621ea10f8" />
 
